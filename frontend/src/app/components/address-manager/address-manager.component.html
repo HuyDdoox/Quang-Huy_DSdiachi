@@ -1,0 +1,61 @@
+<div class="address-container">
+  <h2 class="section-title">Danh sách địa chỉ theo tài khoản</h2>
+
+  <!-- Thông báo lỗi / thành công -->
+  <div *ngIf="errorMessage()" class="alert alert-error">{{ errorMessage() }}</div>
+  <div *ngIf="successMessage()" class="alert alert-success">{{ successMessage() }}</div>
+
+  <!-- ================= PHẦN TRÊN: BOX CHỌN TÀI KHOẢN NGƯỜI DÙNG ================= -->
+  <div class="user-selector-box">
+    <label for="userSelect" class="selector-label">Chọn tài khoản người dùng</label>
+
+    <div class="select-wrapper" *ngIf="!isLoadingUsers(); else loadingUsersTpl">
+      <select id="userSelect" class="user-select" [value]="selectedUserId()" (change)="onUserChange($event)"
+        [disabled]="users().length === 0">
+        <option *ngIf="users().length === 0" value="">Chưa có tài khoản nào trong database</option>
+        <option *ngFor="let user of users(); trackBy: trackByUserId" [value]="user._id">
+          {{ user.fullName }} ({{ user.email }})
+        </option>
+      </select>
+    </div>
+
+    <ng-template #loadingUsersTpl>
+      <div class="loading-inline">Đang tải danh sách tài khoản...</div>
+    </ng-template>
+  </div>
+
+  <!-- ================= PHẦN DƯỚI: DANH SÁCH ĐỊA CHỈ CỦA TÀI KHOẢN ĐANG CHỌN ================= -->
+  <div class="list-header" *ngIf="selectedUserId() && !isLoadingAddresses()">
+    <span class="list-title">Địa chỉ giao hàng ({{ addresses().length }})</span>
+    <span class="list-hint" *ngIf="addresses().length > 0">Bấm chọn để đặt mặc định</span>
+  </div>
+
+  <div *ngIf="isLoadingAddresses()" class="loading-text">Đang tải danh sách địa chỉ...</div>
+
+  <div class="address-list" *ngIf="!isLoadingAddresses() && addresses().length > 0">
+    <div *ngFor="let addr of addresses(); trackBy: trackByAddressId" class="address-item"
+      [class.active]="addr.isDefault" (click)="onSelectDefaultAddress(addr)">
+      <div class="item-left">
+        <input type="radio" name="selectedAddressRadio" [checked]="addr.isDefault" [disabled]="isUpdatingDefault()"
+          (change)="onSelectDefaultAddress(addr)" (click)="$event.stopPropagation()" />
+        <div class="item-details">
+          <div class="item-top-row">
+            <span class="item-name">{{ addr.fullName }}</span>
+            <span class="item-phone">({{ addr.phone }})</span>
+            <span *ngIf="addr.isDefault" class="tag-default">Mặc định</span>
+          </div>
+          <div class="item-address">{{ addr.detailAddress }}</div>
+        </div>
+      </div>
+
+      <div class="item-right">
+        <span *ngIf="addr.isDefault" class="active-check" title="Địa chỉ mặc định">V</span>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="!isLoadingUsers() && !isLoadingAddresses() && selectedUserId() && addresses().length === 0"
+    class="empty-banner">
+    Tài khoản này chưa có địa chỉ giao hàng nào.
+  </div>
+</div>
